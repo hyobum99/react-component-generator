@@ -1,5 +1,7 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import type { GeneratedComponent, Provider } from '../types';
+
+const STORAGE_KEY = 'components';
 
 interface UseComponentGeneratorReturn {
   components: GeneratedComponent[];
@@ -10,10 +12,42 @@ interface UseComponentGeneratorReturn {
   clearAll: () => void;
 }
 
+function loadComponentsFromStorage(): GeneratedComponent[] {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (!stored) return [];
+    const parsed = JSON.parse(stored) as Array<{
+      id: string;
+      prompt: string;
+      code: string;
+      createdAt: string;
+    }>;
+    return parsed.map((c) => ({
+      ...c,
+      createdAt: new Date(c.createdAt),
+    }));
+  } catch {
+    return [];
+  }
+}
+
+function saveComponentsToStorage(components: GeneratedComponent[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(components));
+  } catch {
+    console.warn('Failed to save components to localStorage');
+  }
+}
+
 export function useComponentGenerator(): UseComponentGeneratorReturn {
   const [components, setComponents] = useState<GeneratedComponent[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const stored = loadComponentsFromStorage();
+    setComponents(stored);
+  }, []);
 
   const generate = useCallback(async (prompt: string, apiKey: string | undefined, provider: Provider) => {
     setIsLoading(true);
@@ -39,7 +73,11 @@ export function useComponentGenerator(): UseComponentGeneratorReturn {
         createdAt: new Date(),
       };
 
-      setComponents((prev) => [newComponent, ...prev]);
+      setComponents((prev) => {
+        const updated = [newComponent, ...prev];
+        saveComponentsToStorage(updated);
+        return updated;
+      });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unknown error';
       setError(message);
@@ -49,11 +87,16 @@ export function useComponentGenerator(): UseComponentGeneratorReturn {
   }, []);
 
   const removeComponent = useCallback((id: string) => {
-    setComponents((prev) => prev.filter((c) => c.id !== id));
+    setComponents((prev) => {
+      const updated = prev.filter((c) => c.id !== id);
+      saveComponentsToStorage(updated);
+      return updated;
+    });
   }, []);
 
   const clearAll = useCallback(() => {
     setComponents([]);
+    saveComponentsToStorage([]);
   }, []);
 
   return { components, isLoading, error, generate, removeComponent, clearAll };
