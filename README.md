@@ -35,3 +35,30 @@ bun run dev
 - **새로고침**: 애니메이션 컴포넌트를 리마운트하여 다시 보기
 - **재생성**: 같은 프롬프트로 AI에 다시 요청
 - **예시 프롬프트**: 시각적 임팩트가 큰 예시 제공
+
+## 프로젝트 구조
+
+```
+.
+├── src/                          # 프론트엔드 코드
+│   ├── components/               # React 컴포넌트
+│   ├── hooks/                    # 커스텀 훅 (useComponentGenerator)
+│   ├── types/                    # TypeScript 타입 정의
+│   └── App.tsx                   # 메인 앱 컴포넌트
+├── server/                       # Bun API 서버
+│   ├── index.ts                  # 메인 서버 파일
+│   ├── generator.ts              # 코드 생성 파이프라인
+│   ├── fallback.ts               # 모델 폴백 로직
+│   └── *.test.ts                 # 단위 테스트
+├── .claude/                      # Claude Code 설정
+│   ├── skills/                   # 커스텀 스킬 정의
+│   └── rules/                    # 프로젝트 규칙
+├── CLAUDE.md                     # Claude Code 지침
+├── AGENTS.md                     # 에이전트 거버넌스
+└── vite.config.ts                # Vite 설정
+
+```
+
+## 개발 가이드
+
+자세한 내용은 `CLAUDE.md`와 `AGENTS.md`를 참고하세요.
